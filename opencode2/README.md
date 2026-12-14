@@ -1,6 +1,6 @@
 # OpenCode v2
 
-OpenCode v2 installed from `@opencode/cli`, pinned to `2.2.7` by default.
+OpenCode v2 installed from `@opencode/cli`, pinned to `2.5.1` by default.
 The image runs as `node` and starts `opencode --standalone`, using a private
 server for the container's terminal session.
 
@@ -21,7 +21,7 @@ docker build --target base --tag opencode2:base https://github.com/AndreMiras/do
 Build either variant with an explicit v2 version:
 
 ```sh
-VERSION=2.2.7
+VERSION=2.5.1
 docker build \
   --build-arg OPENCODE_VERSION="$VERSION" \
   --tag "opencode2:$VERSION" \

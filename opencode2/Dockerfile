@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ripgrep \
   && rm -rf /var/lib/apt/lists/*
 
-ARG OPENCODE_VERSION=2.2.7
+ARG OPENCODE_VERSION=2.5.1
 RUN npm i -g "@opencode/cli@${OPENCODE_VERSION}" \
   && opencode --version
 RUN mkdir -p \
