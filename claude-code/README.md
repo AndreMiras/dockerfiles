@@ -7,6 +7,7 @@ Use the same release for Anthropic's dev container and the Claude Code CLI.
 ```sh
 VERSION=2.1.358
 docker build \
+  --no-cache \
   --build-arg CLAUDE_CODE_VERSION="$VERSION" \
   --tag "claude-code-dev:$VERSION" \
   --tag claude-code-dev:latest \
@@ -34,19 +35,22 @@ Run from the project directory.
 
 ```sh
 docker run -it --rm \
-  --volume "$(pwd):/workspace" \
+  --volume "$(pwd):$(pwd)" \
   --volume ~/.claude:/home/node/.claude \
   --volume ~/.agents/skills:/home/node/.claude/skills:ro \
   --volume ~/.claude.json:/home/node/.claude.json \
   --volume ~/.gitconfig:/home/node/.gitconfig:ro \
   --volume ~/.config/gh:/home/node/.config/gh:ro \
-  --workdir /workspace \
+  --workdir "$(pwd)" \
   --env DISABLE_AUTOUPDATER=1 \
   --cap-add=NET_ADMIN \
   --cap-add=NET_RAW \
   --user node \
   claude-code-dev:latest claude
 ```
+
+Keep the project at its real path. Claude stores history and memory per path, so
+projects all mounted at `/workspace` would share them.
 
 The shared mount hides existing `~/.claude/skills` entries in the container.
 To use both sets, change its destination to `/opt/shared/.claude/skills` and
@@ -76,8 +80,8 @@ Then the `.devcontainer/devcontainer.json` could be:
     "source=${localEnv:HOME}/.gitconfig,target=/home/node/.gitconfig,type=bind,readonly",
     "source=${localEnv:HOME}/.config/gh,target=/home/node/.config/gh,type=bind,readonly"
   ],
-  "workspaceFolder": "/workspace",
-  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "workspaceFolder": "${localWorkspaceFolder}",
+  "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
   "capAdd": [
     "NET_ADMIN",
     "NET_RAW"
