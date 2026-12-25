@@ -18,7 +18,7 @@ docker build \
 
 Build full image with a pinned Codex CLI version:
 ```sh
-VERSION=0.145.0
+VERSION=0.180.0
 docker build \
   --build-arg CODEX_VERSION=$VERSION \
   --tag codex:$VERSION \
@@ -27,7 +27,7 @@ docker build \
 
 Build base image with a pinned Codex CLI version:
 ```sh
-VERSION=0.145.0
+VERSION=0.180.0
 docker build \
   --target base \
   --build-arg CODEX_VERSION=$VERSION \
@@ -40,12 +40,12 @@ docker build \
 Then run Codex CLI with:
 ```sh
 docker run -it --rm \
-  --volume "$(pwd):/workspace" \
+  --volume "$(pwd):$(pwd)" \
   --volume ~/.codex:/home/node/.codex \
   --volume ~/.agents:/home/node/.agents:ro \
   --volume ~/.gitconfig:/home/node/.gitconfig:ro \
   --volume ~/.config/gh:/home/node/.config/gh:ro \
-  --workdir /workspace \
+  --workdir "$(pwd)" \
   --env GH_TOKEN \
   --env OPENAI_API_KEY \
   --env XDG_CONFIG_HOME=/home/node/.config \
@@ -53,6 +53,24 @@ docker run -it --rm \
   --user node \
   codex:$VERSION # or codex:latest or codex:base
 ```
+
+Run it once per project, also for several projects at the same time. They share the login,
+settings and skills. Keep the project at its real path: if all of them were mounted at
+`/workspace`, `codex resume` would mix up their conversations.
+
+To log in from the container, choose *Sign in with Device Code*. It has to be enabled once
+in ChatGPT's security settings.
+
+## Defaults
+
+The image sets a few defaults in [`config.toml`](config.toml), installed as
+`/etc/codex/config.toml`. Settings in your own `~/.codex/config.toml` win.
+
+- Codex's own sandbox is off, because it can't start inside Docker. The container is the
+  sandbox. Codex still asks before a forced delete such as `rm -rf`.
+- No background server. Closing the window ends everything in that container.
+- No question about updates, since the version is baked into the image.
+- The model sees what each skill is for, not only its name.
 
 ## Leverage Dev Container CLI
 
@@ -81,8 +99,8 @@ Then the `.devcontainer/devcontainer.json` could be:
     "source=${localEnv:HOME}/.gitconfig,target=/home/node/.gitconfig,type=bind,readonly",
     "source=${localEnv:HOME}/.config/gh,target=/home/node/.config/gh,type=bind,readonly"
   ],
-  "workspaceFolder": "/workspace",
-  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "workspaceFolder": "${localWorkspaceFolder}",
+  "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
   "remoteUser": "node"
 }
 ```

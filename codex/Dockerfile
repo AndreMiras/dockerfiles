@@ -5,8 +5,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
   && rm -rf /var/lib/apt/lists/*
 
-ARG CODEX_VERSION=0.145.0
+ARG CODEX_VERSION=0.180.0
 RUN npm i -g @openai/codex@${CODEX_VERSION}
+COPY config.toml /etc/codex/config.toml
 
 WORKDIR /workspace
 ENTRYPOINT ["codex"]

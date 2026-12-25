@@ -1,0 +1,13 @@
+# Defaults for Codex in this image. Settings in your own ~/.codex/config.toml win.
+
+# The version is baked into the image.
+check_for_update_on_startup = false
+
+# The container is the sandbox. Codex's own can't start inside Docker, and every command would fail.
+default_permissions = ":danger-full-access"
+
+[features]
+# Every window is a process of its own, without a background server.
+daemon_auto_start = false
+# Tell the model what each skill is for, not only its name.
+omit_skill_descriptions = false
