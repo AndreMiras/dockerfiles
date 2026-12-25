@@ -44,22 +44,24 @@ Both variants include `ripgrep`, as does the upstream v2 container.
 
 ## Configure
 
-The examples use host directories named `opencode2`, mounted at OpenCode's
-standard in-container paths. Prepare all four before the first run:
+The examples mount the `opencode2` profile at OpenCode's standard paths and
+the [shared skills](#agent-skills) directory read-only. Prepare the host
+directories before the first run.
 
 ```sh
 mkdir -p \
-  "$HOME/.config/opencode2" \
-  "$HOME/.local/share/opencode2" \
-  "$HOME/.local/state/opencode2" \
-  "$HOME/.cache/opencode2"
+  ~/.agents/skills \
+  ~/.config/opencode2/agents \
+  ~/.local/share/opencode2 \
+  ~/.local/state/opencode2 \
+  ~/.cache/opencode2
 ```
 
 Create a global configuration to disable update checks for the version baked
 into the image:
 
 ```sh
-cat > "$HOME/.config/opencode2/opencode.json" <<'EOF'
+cat > ~/.config/opencode2/opencode.json <<'EOF'
 {
     "$schema": "https://opencode.ai/config.json",
     "update": "disable"
@@ -77,7 +79,7 @@ instead. It uses native v2 configuration syntax and the same AI SDK adapter as
 the v1 example:
 
 ```sh
-cat > "$HOME/.config/opencode2/opencode.json" <<'EOF'
+cat > ~/.config/opencode2/opencode.json <<'EOF'
 {
     "$schema": "https://opencode.ai/config.json",
     "update": "disable",
@@ -109,10 +111,11 @@ Run from the project you want OpenCode to work on:
 ```sh
 docker run -it --rm \
   --volume "$(pwd):/workspace" \
-  --volume "$HOME/.config/opencode2:/home/node/.config/opencode" \
-  --volume "$HOME/.local/share/opencode2:/home/node/.local/share/opencode" \
-  --volume "$HOME/.local/state/opencode2:/home/node/.local/state/opencode" \
-  --volume "$HOME/.cache/opencode2:/home/node/.cache/opencode" \
+  --volume ~/.agents/skills:/home/node/.agents/skills:ro \
+  --volume ~/.config/opencode2:/home/node/.config/opencode \
+  --volume ~/.local/share/opencode2:/home/node/.local/share/opencode \
+  --volume ~/.local/state/opencode2:/home/node/.local/state/opencode \
+  --volume ~/.cache/opencode2:/home/node/.cache/opencode \
   --env GH_TOKEN \
   --env ABACUS_API_KEY \
   opencode2:latest
@@ -123,8 +126,8 @@ identity and GitHub CLI configuration, add these mounts when those host paths
 exist:
 
 ```sh
---volume "$HOME/.gitconfig:/home/node/.gitconfig:ro" \
---volume "$HOME/.config/gh:/home/node/.config/gh:ro"
+--volume ~/.gitconfig:/home/node/.gitconfig:ro \
+--volume ~/.config/gh:/home/node/.config/gh:ro
 ```
 
 Both images default to `opencode --standalone`. Arguments after the image name
@@ -153,7 +156,9 @@ writable by the container's `node` user (UID/GID 1000).
 
 ## Agent skills
 
-Place host skills at `~/.config/opencode2/skills/<skill-id>/SKILL.md`. Keep each
+Use `~/.agents/skills/<name>/SKILL.md` for
+[skills shared across harnesses](../README.md#shared-agent-skills) and
+`~/.config/opencode2/skills/<name>/SKILL.md` for OpenCode v2 only. Keep each
 skill's scripts and references alongside its `SKILL.md` file. To allow all
 skills, merge this native v2 permission rule into `opencode.json`:
 
@@ -183,6 +188,7 @@ as the target project's `.devcontainer/devcontainer.json`:
         "ABACUS_API_KEY": "${localEnv:ABACUS_API_KEY}"
     },
     "mounts": [
+        "source=${localEnv:HOME}/.agents/skills,target=/home/node/.agents/skills,type=bind,readonly",
         "source=${localEnv:HOME}/.config/opencode2,target=/home/node/.config/opencode,type=bind",
         "source=${localEnv:HOME}/.local/share/opencode2,target=/home/node/.local/share/opencode,type=bind",
         "source=${localEnv:HOME}/.local/state/opencode2,target=/home/node/.local/state/opencode,type=bind",

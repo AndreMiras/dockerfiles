@@ -20,6 +20,7 @@ Build full image with a pinned Codex CLI version:
 ```sh
 VERSION=0.180.0
 docker build \
+  --no-cache \
   --build-arg CODEX_VERSION=$VERSION \
   --tag codex:$VERSION \
   https://github.com/AndreMiras/dockerfiles.git#main:codex
@@ -29,6 +30,7 @@ Build base image with a pinned Codex CLI version:
 ```sh
 VERSION=0.180.0
 docker build \
+  --no-cache \
   --target base \
   --build-arg CODEX_VERSION=$VERSION \
   --tag codex:$VERSION-base \
@@ -37,12 +39,20 @@ docker build \
 
 ## Run
 
-Then run Codex CLI with:
+Codex reads [skills shared across harnesses](../README.md#shared-agent-skills)
+directly from `~/.agents/skills`. Create the host directories before the first run.
+
+```sh
+mkdir -p ~/.codex/agents ~/.agents/skills
+```
+
+Run from the project directory.
+
 ```sh
 docker run -it --rm \
   --volume "$(pwd):$(pwd)" \
   --volume ~/.codex:/home/node/.codex \
-  --volume ~/.agents:/home/node/.agents:ro \
+  --volume ~/.agents/skills:/home/node/.agents/skills:ro \
   --volume ~/.gitconfig:/home/node/.gitconfig:ro \
   --volume ~/.config/gh:/home/node/.config/gh:ro \
   --workdir "$(pwd)" \
@@ -51,7 +61,7 @@ docker run -it --rm \
   --env XDG_CONFIG_HOME=/home/node/.config \
   --env XDG_CACHE_HOME=/home/node/.cache \
   --user node \
-  codex:$VERSION # or codex:latest or codex:base
+  codex:latest # or codex:base or "codex:$VERSION"
 ```
 
 Run it once per project, also for several projects at the same time. They share the login,
@@ -95,7 +105,7 @@ Then the `.devcontainer/devcontainer.json` could be:
   },
   "mounts": [
     "source=${localEnv:HOME}/.codex,target=/home/node/.codex,type=bind",
-    "source=${localEnv:HOME}/.agents,target=/home/node/.agents,type=bind,readonly",
+    "source=${localEnv:HOME}/.agents/skills,target=/home/node/.agents/skills,type=bind,readonly",
     "source=${localEnv:HOME}/.gitconfig,target=/home/node/.gitconfig,type=bind,readonly",
     "source=${localEnv:HOME}/.config/gh,target=/home/node/.config/gh,type=bind,readonly"
   ],

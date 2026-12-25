@@ -37,11 +37,15 @@ docker build \
 
 ## Configure
 
-Prepare the config, data and state directories if it's your first run, so they
-aren't created root-owned by Docker:
+Create the host directories before the first run so Docker doesn't create
+them as root. The [shared skills](#agent-skills) directory is read-only
+inside the container.
+
 ```sh
 mkdir -p \
-  ~/.config/opencode \
+  ~/.agents/skills \
+  ~/.cache/opencode \
+  ~/.config/opencode/agents \
   ~/.local/share/opencode \
   ~/.local/state/opencode
 ```
@@ -88,10 +92,11 @@ Then run OpenCode with:
 ```sh
 docker run -it --rm \
   --volume "$(pwd):/workspace" \
+  --volume ~/.agents/skills:/home/node/.agents/skills:ro \
   --volume ~/.config/opencode:/home/node/.config/opencode \
   --volume ~/.local/share/opencode:/home/node/.local/share/opencode \
   --volume ~/.local/state/opencode:/home/node/.local/state/opencode \
-  --volume "$HOME/.cache/opencode:/home/node/.cache/opencode" \
+  --volume ~/.cache/opencode:/home/node/.cache/opencode \
   --volume ~/.gitconfig:/home/node/.gitconfig:ro \
   --volume ~/.config/gh:/home/node/.config/gh:ro \
   --workdir /workspace \
@@ -101,7 +106,7 @@ docker run -it --rm \
   --env XDG_DATA_HOME=/home/node/.local/share \
   --env XDG_STATE_HOME=/home/node/.local/state \
   --user node \
-  opencode:$VERSION # or opencode:latest or opencode:base
+  opencode:latest # or opencode:base or "opencode:$VERSION"
 ```
 
 ## Leverage Dev Container CLI
@@ -128,6 +133,7 @@ Then the `.devcontainer/devcontainer.json` could be:
     "XDG_STATE_HOME": "/home/node/.local/state"
   },
   "mounts": [
+    "source=${localEnv:HOME}/.agents/skills,target=/home/node/.agents/skills,type=bind,readonly",
     "source=${localEnv:HOME}/.config/opencode,target=/home/node/.config/opencode,type=bind",
     "source=${localEnv:HOME}/.local/share/opencode,target=/home/node/.local/share/opencode,type=bind",
     "source=${localEnv:HOME}/.local/state/opencode,target=/home/node/.local/state/opencode,type=bind",
@@ -161,7 +167,10 @@ merely less convenient.
 
 ## Agent Skills
 
-OpenCode supports custom agent skills. Skills should be placed in `~/.config/opencode/skills/<name>/SKILL.md`. Each skill directory must contain a `SKILL.md` file with YAML frontmatter containing `name` and `description`.
+Use `~/.agents/skills/<name>/SKILL.md` for
+[skills shared across harnesses](../README.md#shared-agent-skills) and
+`~/.config/opencode/skills/<name>/SKILL.md` for OpenCode v1 only.
+Each file needs a `name` and `description` in its YAML frontmatter.
 
 To enable all custom skills, add the following to your `opencode.json`:
 
