@@ -1,8 +1,17 @@
 # Claude Code
 
 ## Build
+
+Use the same release for Anthropic's dev container and the Claude Code CLI.
+
 ```sh
-docker build --tag claude-code-dev:latest https://github.com/anthropics/claude-code.git#main:.devcontainer
+VERSION=2.1.358
+docker build \
+  --build-arg CLAUDE_CODE_VERSION="$VERSION" \
+  --tag "claude-code-dev:$VERSION" \
+  --tag claude-code-dev:latest \
+  "https://github.com/anthropics/claude-code.git#v${VERSION}:.devcontainer"
+docker run --rm "claude-code-dev:$VERSION" claude --version
 ```
 
 ## Run
@@ -32,6 +41,7 @@ docker run -it --rm \
   --volume ~/.gitconfig:/home/node/.gitconfig:ro \
   --volume ~/.config/gh:/home/node/.config/gh:ro \
   --workdir /workspace \
+  --env DISABLE_AUTOUPDATER=1 \
   --cap-add=NET_ADMIN \
   --cap-add=NET_RAW \
   --user node \
@@ -55,6 +65,7 @@ Then the `.devcontainer/devcontainer.json` could be:
   "name": "Claude Code with Host Tools",
   "image": "claude-code-dev:latest",
   "remoteEnv": {
+    "DISABLE_AUTOUPDATER": "1",
     "NPM_CONFIG_PREFIX": "",
     "NVM_DIR": "/home/node/.nvm"
   },
